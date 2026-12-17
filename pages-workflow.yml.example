@@ -1,0 +1,38 @@
+name: Validate and deploy Pages
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        required: true
+        type: choice
+        options: [validate, preview, production]
+permissions:
+  contents: read
+concurrency: bhc-pages
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright && python -m playwright install --with-deps chromium
+      - run: python render.py && python test_site.py
+        env:
+          PYTHONUTF8: '1'
+      - name: Upload validated static output
+        if: inputs.target == 'preview' || (inputs.target == 'production' && github.ref == 'refs/heads/main')
+        working-directory: dist
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TARGET: ${{ inputs.target }}
+          PRODUCTION_BRANCH: ${{ vars.PAGES_PRODUCTION_BRANCH }}
+        run: |
+          set -eu
+          : "${PRODUCTION_BRANCH:?Verify the Pages production branch first}"
+          branch="review-${GITHUB_SHA:0:10}"
+          test "$branch" != "$PRODUCTION_BRANCH"
+          if [ "$TARGET" = production ]; then branch="$PRODUCTION_BRANCH"; fi
+          npx --yes wrangler@4 pages deploy . --project-name bluehippocyber-site --branch "$branch" --commit-hash "$GITHUB_SHA"

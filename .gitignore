@@ -1,1 +1,4 @@
 .vercel
+
+dist/
+__pycache__/
