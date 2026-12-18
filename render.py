@@ -2,7 +2,7 @@ from resources import *
 from hashlib import sha256
 
 def calculator_asset(path, filename):
- if path in ('/tools/downtime-calculator','/tools/automation-roi-calculator'):
+ if filename=='theme.css' or path in ('/tools/downtime-calculator','/tools/automation-roi-calculator'):
   version=sha256((out/filename).read_bytes()).hexdigest()[:12]
   return f'/{filename}?v={version}'
  return '/'+filename
@@ -55,6 +55,7 @@ html=html.replace("window.onpopstate=route", """$('orb').onkeydown=e=>{if(e.key=
 window.onpopstate=route""")
 html=re.sub(r'const io=new IntersectionObserver.*?chs.forEach\(c=>io.observe\(c\)\);','',html)
 html=html.replace("if(isMobile()) chs[i].scrollIntoView({behavior:'smooth'}); else ","").replace("k===i||isMobile()","k===i").replace("if(isMobile())return; const i=Math.round","const i=Math.round").replace("if(!isMobile()) track.scrollTo","track.scrollTo").replace("if(changed||!guided)", "nav.children[i]?.scrollIntoView({block:'nearest',inline:'nearest'}); if(changed||!guided)")
+html=html.replace('!isMobile()&&k!==i','k!==i')
 put('index.html',html)
 put('404.html','<!doctype html><title>Page unavailable</title><a href="/">Return to BlueHippoCyber</a>')
 put('robots.txt',f'User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\nSitemap: {root}/sitemap.xml\n')

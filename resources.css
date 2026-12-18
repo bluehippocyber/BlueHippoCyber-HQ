@@ -18,3 +18,14 @@
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(min-width:1001px){.track .ch{padding-top:86px;padding-bottom:78px;height:100dvh;min-height:0}.track .ch .inner{max-height:100%;overflow-y:auto}}
 @media(max-width:1000px){.track .ch{padding-top:106px}.orb-wrap{bottom:4px;transform:scale(.65);transform-origin:bottom right}}
+
+@media(max-width:1000px){
+ .track .ch{min-width:0;max-width:100vw;height:100dvh;min-height:0;padding:108px 12px 64px}
+ .track .ch .inner{min-width:0;max-width:100%;max-height:100%;overflow:auto;overflow-wrap:anywhere;scroll-padding:8px;padding:5px}
+ .chapters button{min-height:44px;flex-shrink:0}
+ .orb-wrap{inset:auto 12px 8px auto;transform:none!important;transition:none}
+ .orb-wrap .orb{width:46px;height:46px;animation:none}
+ .orb-wrap .tip{display:none}
+ .chatbox{height:min(68dvh,560px);bottom:62px}
+ .chatbox input,.sheet input,.sheet select,.sheet textarea{font-size:16px}
+}
