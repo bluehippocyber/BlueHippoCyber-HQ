@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install playwright && python -m playwright install --with-deps chromium
-      - run: python render.py && python test_site.py
+      - run: python render.py && python guides_pdf.py && python test_site.py
         env:
           PYTHONUTF8: '1'
       - name: Upload validated static output

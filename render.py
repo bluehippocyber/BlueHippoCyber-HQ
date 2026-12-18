@@ -1,8 +1,9 @@
-from build import *
+from resources import *
 def head(path,title,desc):
  url=root+path
  name=esc(title)+' | BlueHippoCyber'
  data=json.dumps(dict(**{'@context':'https://schema.org','@type':'Organization'},name='BlueHippoCyber',url=root+'/',founder={'@type':'Person','name':'Keenan McGriff'},areaServed='United States',sameAs=['https://github.com/keenan371']))
+ data=json.dumps({'@context':'https://schema.org','@type':'WebPage','url':url,'name':title,'description':desc,'publisher':json.loads(data)})
  return lines(1,5)+'\n'+''.join(x for x in src if x.startswith('<link ') and 'canonical' not in x)+f"""
 <title>{name}</title><meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
@@ -16,7 +17,7 @@ title='Technology that keeps operations running.'
 desc='BlueHippoCyber helps manufacturers, distributors and industrial shops reduce downtime, protect job files and automate work from order to invoice.'
 home=lines(349,351)+f'<div class="kicker">Lakeland, Florida · Remote IT/OT &amp; cybersecurity</div><h1>{title}</h1><p class="lead">{desc}</p><div class="prices"><a class="chip" href="/services">Managed IT/OT</a><a class="chip" href="/services/industrial-cybersecurity">Cybersecurity</a><a class="chip" href="/services/ai-automation">AI automation</a></div><div class="btns">'+book+link('/tools/downtime-calculator','Calculate downtime costs')+'</div>'+lines(365,365).split('</b>')[0]+'</b> · 8 years in welding and fabrication</div>'+lines(366,366)+'</div></div>'+request()
 chapters=[('home','Home','hero',home),('about','Who I Am','story','<div><div class="kicker">From the trades</div><h2>I’m Keenan McGriff.</h2><p class="lead">'+bio+'</p><p class="lead">I founded BlueHippoCyber in Lakeland to help shops manage computers, protect job files and simplify paperwork remotely.</p>'+link('/projects','View technical projects')+'</div>'+story)]
-for key,label in [('services','Services'),('how','How It Works'),('pricing','Pricing'),('tools','Free Tools'),('faq','FAQ'),('contact','Contact')]:
+for key,label in [('services','Services'),('how','How It Works'),('pricing','Pricing'),('tools','Free Tools'),('resources','Resources'),('faq','FAQ'),('contact','Contact')]:
  t,d,body=pages['/'+key]
  intro=f'<h2>{esc(t)}</h2><p class="lead">{d}</p>'
  if key=='contact':body='<div>'+intro+book+link('sms:+18634404145','Text Keenan')+links('privacy terms locations')+'</div>'+request()
@@ -44,10 +45,12 @@ html=html.replace('const TIPS=',lines(553,558)+lines(713,715)+'\nconst TIPS=').r
 html=html.replace('id="orb"', 'id="orb" role="button" tabindex="0" aria-label="Shop guide"')
 html=html.replace("window.onpopstate=route", """$('orb').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('orb').click()}}
 window.onpopstate=route""")
+html=re.sub(r'const io=new IntersectionObserver.*?chs.forEach\(c=>io.observe\(c\)\);','',html)
+html=html.replace("if(isMobile()) chs[i].scrollIntoView({behavior:'smooth'}); else ","").replace("k===i||isMobile()","k===i").replace("if(isMobile())return; const i=Math.round","const i=Math.round").replace("if(!isMobile()) track.scrollTo","track.scrollTo").replace("if(changed||!guided)", "nav.children[i]?.scrollIntoView({block:'nearest',inline:'nearest'}); if(changed||!guided)")
 put('index.html',html)
 put('404.html','<!doctype html><title>Page unavailable</title><a href="/">Return to BlueHippoCyber</a>')
-put('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {root}/sitemap.xml\n')
-put('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{root}{x}</loc></url>' for x in ['/',*pages])+'</urlset>')
+put('robots.txt',f'User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nAllow: /\nSitemap: {root}/sitemap.xml\n')
+put('sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{root}{x}</loc></url>' for x in ['/',*pages,'/privacy','/terms'])+'</urlset>')
 put('_redirects','/free-audit /tools 301\n/portfolio-classic /projects 301\n/blog /resources 301\n/demos /projects 301\n')
 put('_headers',Path('_headers').read_text()+"""
 /*
@@ -56,4 +59,4 @@ put('_headers',Path('_headers').read_text()+"""
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy-Report-Only: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; frame-ancestors 'none'
 """)
-print(len(pages)+1,'routes')
+print(len(pages)+3,'routes')

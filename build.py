@@ -98,11 +98,11 @@ for slug,(name,desc,mode,limits,fields,defaults) in tools.items():
   if defaults:
    whole=i in ([0,1] if mode=='down' else [2])
    minimum=1 if whole and i!=1 else 0
-   maximum=100 if '%' in label else 1000000
+   maximum=( [10000,100000,10000,1000000,744,10000] if mode=='down' else [10080,10080,100000,10000,100,100000000,10000000] )[i]
    body+=f'<label>{label}<input class="in" type="number" step="{1 if whole else "any"}" min="{minimum}" max="{maximum}" required value="{defaults[i]}"></label>'
   else:body+=f'<label><span>{i+1}. {label}</span> <input type="checkbox"></label>'
  action='Calculate' if defaults else 'Prioritize unchecked items'
- page(path,name,desc,f'<form id="worksheet" data-mode="{mode}"><div class="fields">{body}</div><button class="btn btn-p">{action}</button></form><div role="status" tabindex="-1" id="result"></div><button class="btn btn-g" hidden id="download">Download report</button><p id="limits">{limits} Inputs stay in this tab.</p>')
+ page(path,name,desc,f'<form id="worksheet" data-mode="{mode}"><div class="fields">{body}</div><button class="btn btn-p">{action}</button></form><section class="readout"><strong id="headline"></strong><progress aria-label="Result breakdown" max="100"></progress><small id="legend"></small><div role="status" tabindex="-1" id="result"></div><button class="btn btn-g" hidden id="download">Download report</button><button class="btn btn-g" id="copy">Copy results</button><button class="btn btn-g" id="print">Print / PDF</button><button class="btn btn-g" id="reset">Reset</button></section><p id="limits">{limits} Inputs stay in this tab.</p>')
 toolpanel=plate('tools',toolcards)
 questions=''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in faq)
 prices='<div class="cards">'+''.join(plate(label,f'<h3>{label}</h3><p>{detail}</p>') for label,detail in [('Essential','Agreed workstations, account upkeep, maintenance and remote troubleshooting within a defined hour allowance.'),('Managed','Essential plus access reviews, backup checks and vendor coordination for covered systems.'),('Advanced','Managed plus monitoring and maintenance for named automations with agreed usage limits.')])+'</div><p class="lead">The paid assessment delivers a system inventory, workflow map and prioritized roadmap. Implementation is optional. We quote onboarding, builds and licensing separately. Your proposal sets hours, extra work rates, term and cancellation conditions before you agree. Machine repairs and emergency coverage are excluded.</p>'

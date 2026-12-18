@@ -22,21 +22,29 @@ with sync_playwright() as p:
   t.on('response',lambda r:errors.append(r.url) if r.status>=400 and r.url.startswith(base) else None)
   t.set_default_timeout(4500)
   titles=set()
-  for path in routes+['/terms','/privacy']:
+  for path in routes:
    assert t.goto(base+path,wait_until='domcontentloaded').status==200
+   assert t.locator('link[rel=canonical]').evaluate_all("(a)=>a.map(x=>x.href)")==['https://www.bluehippocyber.com'+path],path
+   assert t.locator('meta[name=description]').count()==1,path
+   for data in t.locator('script[type="application/ld+json"]').all_text_contents():
+    __import__('json').loads(data)
    assert t.title() not in titles
    titles.add(t.title())
    if path=='/':
     t.wait_for_timeout(1050)
-    t.screenshot(path=f'../../evidence/after{w}.png')
+    t.screenshot(path=f'../../evidence/phase2-{w}.png')
     print(w,t.locator('.ch.in').count(),errors[:3],flush=True)
-    if w>760:
+    if w>=320:
+     assert t.locator('.ch.in .term').first.bounding_box()['y']>=t.locator('.top').bounding_box()['height'],w
      t.keyboard.press('ArrowRight')
      t.wait_for_timeout(900)
      assert t.url.endswith('/about'),t.url
    for url in t.locator('a[href]').evaluate_all('(a)=>a.map(x=>x.getAttribute("href"))'):
-    if url.startswith('/'):assert url in routes+['/terms','/privacy'],url
+    if url.startswith('/guides/'):assert Path('.'+url).read_bytes().startswith(b'%PDF')
+    elif url.startswith('/'):assert url in routes,url
    assert t.evaluate('document.body.scrollWidth<=innerWidth+1'),path
+   if path=='/resources/technology-stack':
+    assert t.locator('#stack button').is_disabled()
    if path=='/contact':
     assert not t.locator('form').evaluate('(f)=>f.checkValidity()')
     t.fill('textarea','Order entry')
@@ -54,7 +62,7 @@ with sync_playwright() as p:
      assert '$4,800.00' in t.inner_text('#result')
     elif 'roi' in path:
      assert '13.00' in text and '$340.00' in text
-     t.locator('input').last.fill('400')
+     t.locator('input[type=number]').last.fill('400')
      t.locator('#worksheet button').click()
      assert 'Not reached' in t.inner_text('#result')
     else:
@@ -63,8 +71,36 @@ with sync_playwright() as p:
      assert '1. ' not in t.inner_text('#result')
     with t.expect_download() as d:t.click('#download')
     assert d.value.path().stat().st_size>90
+    t.click('#reset')
+    if w==390:t.screenshot(path=f'../../evidence/{path.split("/")[-1]}.png')
+    for x in t.locator('input[type=number]').all():
+     initial=x.input_value()
+     for val in ['', '-1', str(int(x.get_attribute('max'))+1)]:
+      x.fill(val)
+      assert t.locator('#download').is_hidden()
+     for val in [x.get_attribute('min'),x.get_attribute('max'),initial]:
+      x.fill(val)
+      assert t.locator('#download').is_visible()
+    if 'roi' in path:
+     for x in t.locator('input[type=number]').all()[-2:]:x.fill('0')
+     assert 'undefined' in t.inner_text('#result')
+    if 'downtime' in path:
+     t.select_option('select','Contribution at risk')
+     t.locator('[type=range]').first.press('ArrowRight')
+     assert '$2,400.00' in t.inner_text('#headline')
+    if 'checklist' in path:
+     for x in t.locator('input').all():x.check()
+     assert 'All items checked' in t.inner_text('#result')
+    t.click('#reset')
+    t.evaluate('window.print=()=>window.called=true')
+    t.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>window.copied=text}})")
+    t.click('#copy')
+    assert path in t.evaluate('window.copied')
+    t.click('#print')
+    assert t.evaluate('window.called')
+    assert t.pdf().startswith(b'%PDF')
   assert t.goto(base+'/not-a-route').status==404
   errors.remove(base+'/not-a-route')
   t.close()
 assert not errors,errors[:6]
-print('Passed',len(routes)+2,'routes x 3 sizes')
+print('Passed',len(routes),'routes x 3 sizes')
