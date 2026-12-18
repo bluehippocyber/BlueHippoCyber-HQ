@@ -92,8 +92,8 @@ for slug,(name,desc,mode,limits,fields,defaults) in tools.items():
  path='/tools/'+slug
  toolcards+=f'<div class="tool"><h4><a href="{path}">{esc(name)}</a></h4><p>{desc}</p></div>'
  body=''
- if mode=='down':body=select('metric','Basis for totals','Delayed or forgone billings|Contribution at risk|Idle labor')
- if mode=='roi':body=select('task','Repeated task','Purchase orders|Invoices|Quotes|Job tracking|File organization|Customer follow-up|Other')
+ if mode=='down':body=select('metric','What do you want to measure?','Revenue affected|Contribution at risk|Idle labor')
+ if mode=='roi':body=select('task','What task are you automating?','Purchase orders|Invoices|Quotes|Job tracking|File organization|Customer follow-up|Other')
  for i,label in enumerate(fields.split('|')):
   if defaults:
    whole=i in ([0,1] if mode=='down' else [2])

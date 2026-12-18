@@ -83,7 +83,7 @@ with sync_playwright() as p:
       assert t.locator('#download').is_visible()
     if 'roi' in path:
      for x in t.locator('input[type=number]').all()[-2:]:x.fill('0')
-     assert 'undefined' in t.inner_text('#result')
+     assert 'Not applicable with no costs' in t.inner_text('#result')
     if 'downtime' in path:
      t.select_option('select','Contribution at risk')
      t.locator('[type=range]').first.press('ArrowRight')

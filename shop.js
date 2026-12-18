@@ -12,7 +12,7 @@ if (form) {
     const label=field.parentElement
     if(i===0 || i===3 || (mode==='roi' && i===5)){
       const h=document.createElement('h2')
-      h.textContent=i===0?'Operations':i===3?(mode==='roi'?'Capacity':'Output & frequency'):'Investment'
+      h.textContent=mode==='roi' ? ({0:'Your Daily Operations',3:'Potential Savings',5:'Automation Costs'})[i] : (i===0?'Operations':'Output & frequency')
       label.before(h)
     }
     const r=document.createElement('input')
@@ -32,7 +32,13 @@ if (form) {
     bar.value=share
     legend.textContent=note
   }
+  const revenueLabel=mode==='down' ? numbers[3].parentElement.firstChild.textContent : ''
   function refresh(){
+    if(mode==='down'){
+      const label=form.metric.value==='Contribution at risk' ? 'Revenue minus variable costs per machine per hour ($)' : revenueLabel
+      numbers[3].parentElement.firstChild.textContent=label
+      ranges[3].setAttribute('aria-label',label+' slider')
+    }
     copy.textContent='Copy results'
     ranges.forEach((r,i)=>{
       const x=numbers[i]
@@ -68,15 +74,29 @@ if (form) {
       const production = stations*rate*hours
       const labor = staff*wage*hours
       const monthly = (form.metric.value === 'Idle labor' ? labor : production)*count
-      show(usd(monthly)+' / month',Math.min(100,hours*count/7.44),'Stopped time '+(hours*count).toFixed(2)+' h against a 744-hour month. '+(hours*count>744?'Check for overlapping events. ':'')+'Estimate only. Verify missed orders before reporting realized loss or profit.')
-      report = 'Per incident · '+form.metric.value+'\n'+(form.metric.selectedIndex===1?'Contribution exposure (enter contribution per station-hour) ':'Potential billings affected ')+''+usd(production)+'\nIdle labor '+usd(labor)+'\nMonthly impact '+usd(monthly)+'\nAnnual impact '+usd(monthly*12)+'\nMonthly and annual totals use only the selected measure. Delayed work may be recovered.'
+      show(usd(monthly)+' / month',Math.min(100,hours*count/7.44),(hours*count).toFixed(2)+' hours down per month. '+(hours*count>744?'Check for overlapping shutdowns. ':'')+'Based on '+form.metric.value.toLowerCase()+'.')
+      report = [
+        (form.metric.value==='Contribution at risk'?'Contribution at risk per shutdown':'Revenue affected per shutdown')+' '+usd(production),
+        'Idle employee labor cost '+usd(labor)+' per shutdown',
+        'Estimated monthly downtime impact '+usd(monthly),
+        'Estimated annual downtime impact '+usd(monthly*12)
+      ].join('\n')
     } else if (mode === 'roi') {
       const [minutes,times,people,wage,percent,setup,cost] = values
       const hours = minutes/60*times*people*52/12*percent/100
       const gross = hours*wage
       const net = gross-cost
-      show(usd(net)+' / month',percent,percent+'% of task time recovered. '+(net>0?'Pilot one workflow and measure exceptions.':'Review recurring costs before investing.'))
-      report = 'Year one ROI '+(setup+12*cost?((net*12-setup)*100/(setup+12*cost)).toFixed(1)+'% of total year-one spend':'undefined without costs')+'\n'+form.task.value+'\nHours recovered per month '+hours.toFixed(2)+'\nMonthly capacity value '+usd(gross)+'\nAnnual capacity value '+usd(gross*12)+'\nNet per month '+usd(net)+'\nAnnual net '+usd(net*12)+'\nYear one after setup '+usd(net*12-setup)+'\nCapacity payback '+(setup===0?'No upfront cost':net>0?(setup/net).toFixed(2)+' months':'Not reached')+'\nCapacity is not guaranteed cash savings.'
+      show(usd(net)+' / month',percent,percent+'% of task time saved. Monthly and annual benefits exclude the one-time setup cost.')
+      report = [
+        'Employee hours saved per month '+hours.toFixed(2)+' hours',
+        'Value of time saved per month '+usd(gross),
+        'Value of time saved per year '+usd(gross*12),
+        'Estimated monthly benefit after costs '+usd(net),
+        'Estimated annual benefit after costs '+usd(net*12),
+        'Estimated first-year benefit after setup costs '+usd(net*12-setup),
+        'Estimated time to recover your investment '+(setup===0?'No upfront cost':net>0?(setup/net).toFixed(2)+' months':'Not reached'),
+        'First-year return on investment '+(setup+12*cost?((net*12-setup)*100/(setup+12*cost)).toFixed(1)+'%':'Not applicable with no costs')
+      ].join('\n')
     } else {
       const done=inputs.filter(x=>x.checked).length
       show(done+' / '+inputs.length+' confirmed',100*done/inputs.length,'Assign an owner and review date for each open item.')
@@ -87,7 +107,12 @@ if (form) {
   }
   refresh()
   function summary() {
-    const rows = [...form.querySelectorAll('input:not([type=range]),select')].map(x=>x.parentElement.firstChild.textContent.trim()+' — '+(x.type==='checkbox'?(x.checked?'Confirmed':'Review'):x.value))
+    const rows = [...form.querySelectorAll('input:not([type=range]),select')].map(x=>{
+      let value=x.value
+      if(x.type==='checkbox') value=x.checked?'Confirmed':'Review'
+      if(mode==='roi' && x===numbers[4]) value+='%'
+      return x.parentElement.firstChild.textContent.trim()+' ? '+value
+    })
     return [document.title,location.href,new Date().toISOString(),...rows,headline.textContent,legend.textContent,result.textContent,document.querySelector('#limits').innerText].join('\n')
   }
   download.onclick=()=>{
