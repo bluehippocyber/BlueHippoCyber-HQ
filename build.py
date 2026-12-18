@@ -106,7 +106,7 @@ for slug,(name,desc,mode,limits,fields,defaults) in tools.items():
 toolpanel=plate('tools',toolcards)
 questions=''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q,a in faq)
 prices='<div class="cards">'+''.join(plate(label,f'<h3>{label}</h3><p>{detail}</p>') for label,detail in [('Essential','Agreed workstations, account upkeep, maintenance and remote troubleshooting within a defined hour allowance.'),('Managed','Essential plus access reviews, backup checks and vendor coordination for covered systems.'),('Advanced','Managed plus monitoring and maintenance for named automations with agreed usage limits.')])+'</div><p class="lead">The paid assessment delivers a system inventory, workflow map and prioritized roadmap. Implementation is optional. We quote onboarding, builds and licensing separately. Your proposal sets hours, extra work rates, term and cancellation conditions before you agree. Machine repairs and emergency coverage are excluded.</p>'
-story=lines(400,407).replace('published prices, no surprise bills','written scope before work')+'</div></div>'
+story=re.sub(r'src="data:image/webp;base64,[^"]+"','src="/assets/keenan.png"',lines(400,407)).replace('published prices, no surprise bills','written scope before work')+'</div></div>'
 bio='I spent eight years welding and fabricating, including three running my own business. I know what it costs to stop and hunt for a drawing while a job waits.'
 portfolio=''.join('<div class="tool"><a href="https://github.com/keenan371/'+slug+'">'+title+'</a><p>'+detail+'</p></div>' for slug,title,detail in [
  ('local-help-desk-agent','Local help desk agent','Explore a local approach to handling repeat support questions.'),
