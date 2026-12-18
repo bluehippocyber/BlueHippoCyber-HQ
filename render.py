@@ -1,4 +1,12 @@
 from resources import *
+from hashlib import sha256
+
+def calculator_asset(path, filename):
+ if path in ('/tools/downtime-calculator','/tools/automation-roi-calculator'):
+  version=sha256((out/filename).read_bytes()).hexdigest()[:12]
+  return f'/{filename}?v={version}'
+ return '/'+filename
+
 def head(path,title,desc):
  url=root+path
  name=esc(title)+' | BlueHippoCyber'
@@ -8,7 +16,7 @@ def head(path,title,desc):
 <title>{name}</title><meta name="description" content="{esc(desc)}">
 <link rel="canonical" href="{url}"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
 <meta property="og:title" content="{name}"><meta property="og:description" content="{esc(desc)}"><meta property="og:image" content="{root}/assets/bhc-logo-black.png">
-<script type="application/ld+json">{data}</script><link rel="stylesheet" href="/theme.css"><script defer src="/shop.js"></script></head>
+<script type="application/ld+json">{data}</script><link rel="stylesheet" href="{calculator_asset(path, 'theme.css')}"><script defer src="{calculator_asset(path, 'shop.js')}"></script></head>
 """+lines(331,337)
 def links(paths):return '<nav>'+''.join(f'<a href="/{x}">{x.title()}</a>' for x in paths.split())+'</nav>'
 for path,(title,desc,body) in pages.items():
